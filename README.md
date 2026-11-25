@@ -1,8 +1,8 @@
 # CAST
 
-A weather app in Flutter with one loud idea: the temperature is the screen. Today, the next six days, hourly rows, air quality and the sun's arc, from Open-Meteo with no API key.
+A weather app in Flutter with one loud idea: the temperature is the screen. Today, the next six days, hourly cards, air quality and the sun's arc, from Open-Meteo with no API key.
 
-![CAST on an iPhone: today in Gulberg, Lahore at 19°, tomorrow's page, the metrics grid with AQI 223 and the sunrise arc, and city search](docs/collage.jpg)
+![CAST on an iPhone: today in Malé at 26° with the hourly cards, tomorrow's page, the metrics grid with AQI 56 and the sunrise arc, and city search](docs/collage.jpg)
 
 ![Flutter](https://img.shields.io/badge/Flutter-3-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.11-0175C2?logo=dart&logoColor=white)
@@ -10,12 +10,12 @@ A weather app in Flutter with one loud idea: the temperature is the screen. Toda
 ![ChangeNotifier](https://img.shields.io/badge/state-ChangeNotifier-6E6E6E)
 ![Android · iOS](https://img.shields.io/badge/Android_·_iOS-3DDC84?logo=android&logoColor=white)
 
-Screens from the iOS simulator in Lahore, late November, which is why the air quality reads "Very Unhealthy".
+Screens from the iOS simulator in Malé, Maldives, on a rainy night in late November, which is why the hourly cards show clouds with a moon.
 
 ## What it does
 
-- Today's temperature, high and low, wind and humidity, with a 24-hour list under it
-- Swipe sideways for the next 6 days, each with its own hourly list
+- Today's temperature, high and low, wind and humidity, with the next 24 hours as cards that scroll sideways
+- Swipe sideways for the next 6 days, each with its own hourly cards
 - US AQI, UV index, sunrise and sunset on a drawn arc, pressure, visibility and cloud cover
 - Search any city (results update 300 ms after you stop typing), or go back to your own location
 - °C or °F and km/h or mph, remembered between launches along with the last city
