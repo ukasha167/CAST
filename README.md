@@ -1,32 +1,51 @@
 # CAST
 
-Flutter-based mobile application designed to provide accurate, real-time weather updates based on your current location. Built with a clean and modern user interface, the application instantly delivers vital meteorological data, helping you plan your day with confidence.
+A weather app in Flutter with one loud idea: the temperature is the screen. Today, the next six days, hourly rows, air quality and the sun's arc, from Open-Meteo with no API key.
 
-## How It Works
+![CAST on an iPhone: today in Gulberg, Lahore at 19°, tomorrow's page, the metrics grid with AQI 223 and the sunrise arc, and city search](docs/collage.jpg)
 
-The application operates by accessing your device's location services to determine your geographical coordinates using the `geolocator` and `geocoding` packages. Once the location is established, it makes an asynchronous HTTP request to the Open-Meteo API to retrieve highly localized current and hourly weather data.
+![Flutter](https://img.shields.io/badge/Flutter-3-02569B?logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-3.11-0175C2?logo=dart&logoColor=white)
+![Open-Meteo](https://img.shields.io/badge/Open--Meteo-weather_·_air_quality-FF8800)
+![ChangeNotifier](https://img.shields.io/badge/state-ChangeNotifier-6E6E6E)
+![Android · iOS](https://img.shields.io/badge/Android_·_iOS-3DDC84?logo=android&logoColor=white)
 
-The user interface is broken down into modular components:
-- **At Glance:** Displays the current city, date, temperature, daily highs and lows, wind speed, and humidity.
-- **Hourly Data:** Provides a 24-hour forecast breakdown, showing time, expected conditions, precipitation probability, and temperature.
-- **Detailed Metrics:** Shows additional detailed weather information for the current day.
+Screens from the iOS simulator in Lahore, late November, which is why the air quality reads "Very Unhealthy".
 
-All data is parsed from JSON and presented using custom typography for a beautiful, readable experience.
+## What it does
 
-## Roadmap
+- Today's temperature, high and low, wind and humidity, with a 24-hour list under it
+- Swipe sideways for the next 6 days, each with its own hourly list
+- US AQI, UV index, sunrise and sunset on a drawn arc, pressure, visibility and cloud cover
+- Search any city (results update 300 ms after you stop typing), or go back to your own location
+- °C or °F and km/h or mph, remembered between launches along with the last city
 
-### Current Features
-- [x] Automatic location detection
-- [x] Real-time current weather data fetching (Open-Meteo API)
-- [x] 24-hour hourly weather forecast
-- [x] At-a-glance weather summary (High/Low, Wind Speed, Humidity)
-- [x] Dynamic messaging based on weather conditions
-- [x] Periodic background data refreshing
-- [x] Pull to refresh
-- [x] Manually search the location for weather
-- [x] Sliding menu for Settings like Celcius to Fahrenheit, Refresh intervals, etc.
-- [x] Detailed Metrics for the whole day
-- [x] Weather Data for future days
+## How it is built
 
-### Future Features
-- [ ] Improve Accuracy and overall performance
+- **One controller, plain widgets.** `WeatherController` (a `ChangeNotifier`) owns fetching, caching and formatting. Screens and widgets only read from it. The first version was one large `main.dart`; it was split into `controllers/`, `screens/` and `widgets/`.
+- **Two requests at once.** Weather and air quality come from two Open-Meteo endpoints, fetched in parallel with `Future.wait`.
+- **Unit switches never refetch.** The raw JSON stays in the controller. Changing °C to °F re-formats from that cache.
+- **The searched city's own clock.** Open-Meteo returns `utc_offset_seconds`, and the app uses it to work out "now" in the searched city. Before that fix, every city showed the phone's local time.
+- **Location edge cases.** If location permission is denied for good, the app opens the system settings instead of failing quietly.
+- **The sunrise arc** is a `CustomPainter` (`SunrisePainter` in `lib/widgets/detailed_metrics.dart`).
+
+## Run it
+
+```bash
+git clone https://github.com/ukasha167/CAST.git
+cd CAST
+flutter pub get
+flutter run
+```
+
+No API key is needed. In the iOS simulator, set a location under Features > Location, or search for a city.
+
+## Data
+
+Weather and air quality from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). City search from the Open-Meteo geocoding API.
+
+## Not done yet
+
+- No tests beyond Flutter's default one, which no longer matches the app
+- Two network errors are caught and dropped without telling the user
+- The app id is still `com.example.weather_app`
