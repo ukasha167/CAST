@@ -234,8 +234,8 @@ class WeatherController extends ChangeNotifier {
   Future<void> _fetchWeather() async {
     final weatherUrl = Uri.parse(
       'https://api.open-meteo.com/v1/forecast?latitude=$lati&longitude=$long'
-      '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,surface_pressure,visibility,cloud_cover'
-      '&hourly=temperature_2m,precipitation_probability,weather_code,relative_humidity_2m,wind_speed_10m,surface_pressure,visibility,cloud_cover'
+      '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,surface_pressure,visibility,cloud_cover,is_day'
+      '&hourly=temperature_2m,precipitation_probability,weather_code,relative_humidity_2m,wind_speed_10m,surface_pressure,visibility,cloud_cover,is_day'
       '&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max'
       '&timezone=auto&forecast_days=7',
     );
@@ -367,12 +367,17 @@ class WeatherController extends ChangeNotifier {
         hr = hr % 12;
         if (hr == 0) hr = 12;
 
+        String word = _mapWeatherCode(_rawWeatherCache['hourly']['weather_code'][h]);
+        // Open-Meteo marks each hour 1 for day, 0 for night. A clear sky at
+        // night is "Clear", not "Sunny".
+        bool night = (_rawWeatherCache['hourly']['is_day']?[h] ?? 1) == 0;
+        if (night && word == "Sunny") word = "Clear";
+
         hourlyList.add({
           "time": "${hr.toString().padLeft(2, '0')} $ampm",
-          "weather": _mapWeatherCode(
-            _rawWeatherCache['hourly']['weather_code'][h],
-          ),
-          "precip": "• ${_rawWeatherCache['hourly']['precipitation_probability'][h]}%",
+          "weather": word,
+          "night": night ? "1" : "0",
+          "precip": "${_rawWeatherCache['hourly']['precipitation_probability'][h]}%",
           "temp": "${_convertTemp((_rawWeatherCache['hourly']['temperature_2m'][h] as num).toDouble()).toStringAsFixed(0)}˚",
         });
       }
@@ -383,7 +388,11 @@ class WeatherController extends ChangeNotifier {
           heroTemp: "${_convertTemp(tempNum).toStringAsFixed(0)}˚",
           heroLabel: isToday ? "" : "Max",
           tempRange: tRange,
-          msg: codeNum >= 50 ? "Yes, It's raining" : "Enjoy your day!",
+          msg: codeNum >= 50
+              ? "Yes, It's raining"
+              : (isToday && _rawWeatherCache["current"]["is_day"] == 0)
+                  ? "Enjoy your night!"
+                  : "Enjoy your day!",
           wind: "Wind: ${_convertSpeed(windNum).toStringAsFixed(0)}$spdUnit",
           windSpeedOnly: windSpeedOnly,
           windUnitOnly: windUnitOnly,
