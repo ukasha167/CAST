@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -18,7 +16,11 @@ class HourlySection extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final ink = Colors.deepOrange[50]!;
 
+    // The home screen gives this section more height than the cards need.
+    // Centring the heading and cards as one block splits the spare height
+    // evenly above and below, instead of leaving it all under the cards.
     return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -30,28 +32,21 @@ class HourlySection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              if (data.isEmpty) return const SizedBox.shrink();
-              final cardHeight = math.min(constraints.maxHeight, 150.0);
-              return Align(
-                alignment: Alignment.topLeft,
-                child: SizedBox(
-                  height: cardHeight,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    itemCount: data.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 10),
-                    itemBuilder: (context, i) =>
-                        _HourCard(hour: data[i], width: screenWidth * 0.155),
-                  ),
-                ),
-              );
-            },
+        if (data.isNotEmpty)
+          // Loose fit: the row takes up to 150 pt, less on short screens.
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 150),
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                itemCount: data.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (context, i) =>
+                    _HourCard(hour: data[i], width: screenWidth * 0.175),
+              ),
+            ),
           ),
-        ),
       ],
     );
   }
